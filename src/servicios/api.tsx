@@ -27,13 +27,34 @@ export class ErrorApi extends Error {
     }
 }
 
+function tokenParaOperacion(url: string, metodo?: string) {
+    const ruta = url.split(/[?#]/, 1)[0];
+    const operacion = metodo?.toUpperCase();
+    const productos = api.productos + '/api/productos';
+    const registro = api.usuarios + '/registro';
+
+    const productoProtegido =
+        (operacion === 'POST' && ruta === productos) ||
+        (['PUT', 'PATCH', 'DELETE'].includes(operacion ?? '') && ruta.startsWith(productos + '/'));
+    const usuarioProtegido =
+        (operacion === 'POST' && ruta === registro + '/agregar') ||
+        (operacion === 'PUT' && ruta.startsWith(registro + '/actualizar/')) ||
+        (operacion === 'DELETE' && ruta.startsWith(registro + '/eliminar/'));
+
+    if (productoProtegido || usuarioProtegido) {
+        return obtenerSesion()?.accessToken;
+    }
+}
+
 export async function pedirDatos<T>(url: string, opciones: RequestInit = {}): Promise<T> {
     let respuesta: Response;
+    const token = tokenParaOperacion(url, opciones.method);
 
     try {
         respuesta = await fetch(url, {
             ...opciones,
             headers: {
+                ...(token ? { Authorization: `Bearer ${token}` } : {}),
                 ...(opciones.body ? { 'Content-Type': 'application/json' } : {}),
                 ...opciones.headers,
             },
@@ -58,6 +79,9 @@ export async function pedirDatos<T>(url: string, opciones: RequestInit = {}): Pr
             datos?.mensaje ||
             datos?.detail ||
             datos?.message ||
+            (respuesta.status === 401 && /\bBearer\b/i.test(respuesta.headers?.get('WWW-Authenticate') ?? '')
+                ? 'Tu sesión no es válida o expiró. Vuelve a iniciar sesión.'
+                : undefined) ||
             `No se pudo completar la operación (${respuesta.status}).`;
         throw new ErrorApi(mensaje, respuesta.status, datos?.pedidoId);
     }

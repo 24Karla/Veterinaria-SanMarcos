@@ -14,6 +14,7 @@ export interface SesionUsuario {
     nombre: string;
     correo: string;
     rol: RolUsuario;
+    accessToken?: string;
 }
 
 
