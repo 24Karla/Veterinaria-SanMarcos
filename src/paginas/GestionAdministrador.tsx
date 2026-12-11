@@ -602,31 +602,34 @@ export function MensajesAdministrador() {
     const [cargando, setCargando] = useState(true);
     const [error, setError] = useState('');
     const [ocupado, setOcupado] = useState(false);
+    const [mensajeAbierto, setMensajeAbierto] = useState<number | null>(null);
+    const [borradores, setBorradores] = useState<Record<number, string>>({});
+    const urlContactos = `${api.mensajeria}/api/contactos`;
     useEffect(() => {
-        pedirDatos<ContactoApi[]>(`${api.mensajeria}/api/contactos`)
-            .then(setMensajes)
+        pedirDatos<ContactoApi[]>(urlContactos)
+            .then((contactos) => setMensajes(contactos.filter((contacto) => contacto.estado === 'PENDIENTE')))
             .catch((error) => setError(mensajeError(error)))
             .finally(() => setCargando(false));
-    }, []);
+    }, [urlContactos]);
 
-    async function cambiar(mensaje: ContactoApi, eliminar: boolean) {
-        if (ocupado) return;
+    async function responder(id: number) {
+        const respuesta = borradores[id]?.trim();
+        if (ocupado || !respuesta) return;
+
         setOcupado(true);
         setError('');
         try {
-            await pedirDatos(
-                `${api.mensajeria}/api/contactos/${mensaje.id}${eliminar ? '' : '/atendido'}`,
-                { method: eliminar ? 'DELETE' : 'PUT' },
-            );
-            setMensajes((actuales) =>
-                eliminar
-                    ? actuales.filter((actual) => actual.id !== mensaje.id)
-                    : actuales.map((actual) =>
-                          actual.id === mensaje.id
-                              ? { ...actual, estado: 'ATENDIDO' }
-                              : actual,
-                      ),
-            );
+            await pedirDatos<ContactoApi>(urlContactos + '/' + id + '/respuesta', {
+                method: 'POST',
+                body: JSON.stringify({ respuesta }),
+            });
+            setMensajes((actuales) => actuales.filter((actual) => actual.id !== id));
+            setMensajeAbierto(null);
+            setBorradores((actuales) => {
+                const restantes = { ...actuales };
+                delete restantes[id];
+                return restantes;
+            });
         } catch (error) {
             mostrarErrorFormulario(error, setError);
         } finally {
@@ -646,7 +649,7 @@ export function MensajesAdministrador() {
             </header>
             <EstadoApi cargando={cargando} error={error} />
             {!cargando && !error && mensajes.length === 0 && (
-                <p>No hay mensajes registrados.</p>
+                <p>No hay mensajes pendientes.</p>
             )}
             <section className="lista-registros">
                 {mensajes.map((mensaje) => (
@@ -664,24 +667,55 @@ export function MensajesAdministrador() {
                             </p>
                             <p>{mensaje.mensaje}</p>
                             <p>{mensaje.estado}</p>
+                            {mensajeAbierto === mensaje.id && (
+                                <form onSubmit={(evento) => {
+                                    evento.preventDefault();
+                                    void responder(mensaje.id);
+                                }}>
+                                    <label className="form-label fw-bold" htmlFor="respuesta-contacto">
+                                        Respuesta para {mensaje.nombreCompleto}
+                                    </label>
+                                    <textarea
+                                        id="respuesta-contacto"
+                                        className="form-control mb-2"
+                                        rows={4}
+                                        required
+                                        maxLength={5000}
+                                        value={borradores[mensaje.id] ?? ''}
+                                        disabled={ocupado}
+                                        onChange={(evento) => {
+                                            const texto = evento.target.value;
+                                            setBorradores((actuales) => ({ ...actuales, [mensaje.id]: texto }));
+                                        }}
+                                    />
+                                    <button
+                                        type="submit"
+                                        className="btn btn-tienda me-2"
+                                        disabled={ocupado || !borradores[mensaje.id]?.trim()}
+                                    >
+                                        Registrar respuesta
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className="btn btn-outline-secondary"
+                                        disabled={ocupado}
+                                        onClick={() => setMensajeAbierto(null)}
+                                    >
+                                        Responder luego
+                                    </button>
+                                </form>
+                            )}
                         </div>
                         <div className="acciones-registro">
-                            {mensaje.estado === 'PENDIENTE' && (
+                            {mensajeAbierto !== mensaje.id && (
                                 <button
                                     className="btn btn-tienda me-2"
                                     disabled={ocupado}
-                                    onClick={() => cambiar(mensaje, false)}
+                                    onClick={() => setMensajeAbierto(mensaje.id)}
                                 >
-                                    Marcar atendido
+                                    Responder
                                 </button>
                             )}
-                            <button
-                                className="btn btn-eliminar"
-                                disabled={ocupado}
-                                onClick={() => cambiar(mensaje, true)}
-                            >
-                                Eliminar
-                            </button>
                         </div>
                     </article>
                 ))}
