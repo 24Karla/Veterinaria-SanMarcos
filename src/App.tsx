@@ -343,7 +343,7 @@ function App() {
                         }
                     />
                     <Route path="/servicios" element={<Servicios />} />
-                    <Route path="/contacto" element={<Contacto />} />
+                    <Route path="/contacto" element={<Contacto sesion={sesion} />} />
                     <Route path="/blog" element={<Blog />} />
                     <Route path="/equipo" element={<Equipo />} />
                 </Routes>
