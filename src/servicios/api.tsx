@@ -31,6 +31,7 @@ function tokenParaOperacion(url: string, metodo?: string) {
     const operacion = metodo?.toUpperCase();
     const productos = api.productos + '/api/productos';
     const registro = api.usuarios + '/registro';
+    const contactos = api.mensajeria + '/api/contactos';
 
     const productoProtegido =
         (operacion === 'POST' && ruta === productos) ||
@@ -40,7 +41,10 @@ function tokenParaOperacion(url: string, metodo?: string) {
         (operacion === 'PUT' && ruta.startsWith(registro + '/actualizar/')) ||
         (operacion === 'DELETE' && ruta.startsWith(registro + '/eliminar/'));
 
-    if (productoProtegido || usuarioProtegido) {
+    const contactoProtegido =
+        (ruta === contactos && operacion !== 'POST') || ruta.startsWith(contactos + '/');
+
+    if (productoProtegido || usuarioProtegido || contactoProtegido) {
         return obtenerSesion()?.accessToken;
     }
 }
@@ -231,6 +235,7 @@ export interface ContactoApi {
     telefono?: string;
     asunto: string;
     mensaje: string;
+    respuesta?: string | null;
     estado: string;
 }
 
