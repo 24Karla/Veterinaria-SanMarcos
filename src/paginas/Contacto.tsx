@@ -1,7 +1,12 @@
+import type { SesionUsuario } from '../componentes/organismos/PerfilProtegido';
 import FormularioContacto from '../componentes/organismos/FormularioContacto';
 import { horarioAtencion } from '../servicios/horarioAtencion';
 
-export default function PaginaContacto() {
+interface Props {
+  sesion?: SesionUsuario | null;
+}
+
+export default function PaginaContacto({ sesion }: Props) {
   return (
     <section className="container my-4 px-3">
       <div className="text-start mb-4">
@@ -51,7 +56,7 @@ export default function PaginaContacto() {
         </div>
 
         <div className="col-lg-7">
-          <FormularioContacto />
+          <FormularioContacto sesion={sesion} />
         </div>
       </div>
 
