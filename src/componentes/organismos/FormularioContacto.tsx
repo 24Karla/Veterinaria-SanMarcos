@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import CampoTexto from '../moleculas/CampoTexto';
 import CampoAreaTexto from '../moleculas/CampoAreaTexto';
+import type { SesionUsuario } from './PerfilProtegido';
 import { api } from '../../servicios/api';
 
 const urlContactos = import.meta.env.VITE_CONTACTOS_URL || `${api.mensajeria}/api/contactos`;
@@ -13,7 +14,11 @@ function esTelefonoValido(telefono: string) {
   return telefono.trim() === '' || /^\+?[0-9]+$/.test(telefono.trim());
 }
 
-export default function FormularioContacto() {
+interface Props {
+  sesion?: SesionUsuario | null;
+}
+
+export default function FormularioContacto({ sesion }: Props) {
   const [nombre, setNombre] = useState('');
   const [correo, setCorreo] = useState('');
   const [telefono, setTelefono] = useState('');
@@ -29,17 +34,21 @@ export default function FormularioContacto() {
     if (enviando) return;
     setErrorEnvio('');
 
-    if (!nombre.trim() || !correo.trim() || !mensaje.trim()) {
+    const nombreContacto = (sesion?.nombre ?? nombre).trim();
+    const correoContacto = (sesion?.correo ?? correo).trim();
+    const telefonoContacto = sesion ? '' : telefono.trim();
+
+    if (!nombreContacto || !correoContacto || !mensaje.trim()) {
       alert('Por favor completa los campos obligatorios (*)');
       return;
     }
 
-    if (!esCorreoValido(correo)) {
+    if (!esCorreoValido(correoContacto)) {
       alert('Por favor ingresa un correo electrónico válido');
       return;
     }
 
-    if (!esTelefonoValido(telefono)) {
+    if (!esTelefonoValido(telefonoContacto)) {
       alert('El teléfono solo puede contener números y un + inicial');
       return;
     }
@@ -50,9 +59,9 @@ export default function FormularioContacto() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          nombreCompleto: nombre.trim(),
-          correo: correo.trim(),
-          telefono: telefono.trim(),
+          nombreCompleto: nombreContacto,
+          correo: correoContacto,
+          telefono: telefonoContacto,
           asunto,
           mensaje: mensaje.trim(),
         }),
@@ -102,37 +111,41 @@ export default function FormularioContacto() {
     <form onSubmit={manejarEnvio} noValidate className="card p-4 shadow-sm border-0 text-start bg-white rounded-3">
       <h3 className="mb-3 texto-marca fw-bold">Envíanos un mensaje</h3>
 
-      <CampoTexto
-        etiqueta="Nombre completo *"
-        nombre="nombre"
-        valor={nombre}
-        alCambiar={setNombre}
-        placeholder="Ej: María González"
-      />
-
-      <div className="row">
-        <div className="col-md-6">
+      {!sesion && (
+        <>
           <CampoTexto
-            etiqueta="Correo electrónico *"
-            tipo="email"
-            nombre="correo"
-            valor={correo}
-            alCambiar={setCorreo}
-            placeholder="ejemplo@correo.com"
+            etiqueta="Nombre completo *"
+            nombre="nombre"
+            valor={nombre}
+            alCambiar={setNombre}
+            placeholder="Ej: María González"
           />
-        </div>
 
-        <div className="col-md-6">
-          <CampoTexto
-            etiqueta="Teléfono"
-            tipo="tel"
-            nombre="telefono"
-            valor={telefono}
-            alCambiar={setTelefono}
-            placeholder="+56912345678"
-          />
-        </div>
-      </div>
+          <div className="row">
+            <div className="col-md-6">
+              <CampoTexto
+                etiqueta="Correo electrónico *"
+                tipo="email"
+                nombre="correo"
+                valor={correo}
+                alCambiar={setCorreo}
+                placeholder="ejemplo@correo.com"
+              />
+            </div>
+
+            <div className="col-md-6">
+              <CampoTexto
+                etiqueta="Teléfono"
+                tipo="tel"
+                nombre="telefono"
+                valor={telefono}
+                alCambiar={setTelefono}
+                placeholder="+56912345678"
+              />
+            </div>
+          </div>
+        </>
+      )}
 
       <div className="mb-3 text-start">
         <label className="form-label fw-bold">Asunto</label>
