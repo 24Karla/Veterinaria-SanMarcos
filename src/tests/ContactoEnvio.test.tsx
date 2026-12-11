@@ -64,3 +64,33 @@ test('conserva el mensaje si el servidor rechaza el envío', async () => {
   expect(screen.getByDisplayValue('Consulta de prueba')).toBeTruthy();
   expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Enviar Mensaje' }).disabled).toBe(false);
 });
+
+test('usa los datos de la sesión y oculta los campos personales', async () => {
+  const fetchSimulado = vi.fn().mockResolvedValue(new Response(null, { status: 201 }));
+  vi.stubGlobal('fetch', fetchSimulado);
+  render(<Contacto sesion={{ id: 42, nombre: 'María González', correo: 'maria@example.com', rol: 'cliente' }} />);
+
+  expect(screen.queryByPlaceholderText('Ej: María González')).toBeNull();
+  expect(screen.queryByPlaceholderText('ejemplo@correo.com')).toBeNull();
+  expect(screen.queryByPlaceholderText('+56912345678')).toBeNull();
+
+  fireEvent.change(screen.getByPlaceholderText('Escribe tu consulta aquí...'), {
+    target: { value: 'Consulta desde mi cuenta' },
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Enviar Mensaje' }));
+
+  expect(fetchSimulado).toHaveBeenCalledExactlyOnceWith(
+    expect.stringContaining('/api/contactos'),
+    expect.objectContaining({
+      method: 'POST',
+      body: JSON.stringify({
+        nombreCompleto: 'María González',
+        correo: 'maria@example.com',
+        telefono: '',
+        asunto: 'Consulta General',
+        mensaje: 'Consulta desde mi cuenta',
+      }),
+    }),
+  );
+  expect(await screen.findByText('¡Mensaje enviado con éxito!')).toBeTruthy();
+});
