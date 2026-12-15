@@ -16,6 +16,8 @@ export const api = {
     servicios: import.meta.env.VITE_SERVICIOS_URL || `${gateway}/servicios`
 };
 
+export const urlContactos = (import.meta.env.VITE_CONTACTOS_URL || `${api.mensajeria}/api/contactos`).replace(/\/+$/, '');
+
 export class ErrorApi extends Error {
     pedidoId?: number;
     estado: number;
@@ -41,7 +43,10 @@ function tokenParaOperacion(url: string, metodo?: string) {
         (operacion === 'PUT' && ruta.startsWith(registro + '/actualizar/')) ||
         (operacion === 'DELETE' && ruta.startsWith(registro + '/eliminar/'));
 
-    if (productoProtegido || usuarioProtegido) {
+    const contactoProtegido =
+        (ruta === urlContactos && operacion !== 'POST') || ruta.startsWith(urlContactos + '/');
+
+    if (productoProtegido || usuarioProtegido || contactoProtegido) {
         return obtenerSesion()?.accessToken;
     }
 }
@@ -232,7 +237,18 @@ export interface ContactoApi {
     telefono?: string;
     asunto: string;
     mensaje: string;
-    estado: string;
+    usuarioId?: number | null;
+    estado: 'PENDIENTE' | 'ATENDIDO' | 'FINALIZADO';
+    fechaCreacion?: string;
+    fechaActividad?: string;
+    sinLeer?: boolean;
+}
+
+export interface MensajeContactoApi {
+    id: number;
+    autor: 'CLIENTE' | 'ADMINISTRADOR';
+    texto: string;
+    fechaEnvio?: string | null;
 }
 
 export interface ServicioApi {

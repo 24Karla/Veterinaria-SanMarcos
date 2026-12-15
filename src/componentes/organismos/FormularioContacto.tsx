@@ -1,9 +1,9 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import CampoTexto from '../moleculas/CampoTexto';
 import CampoAreaTexto from '../moleculas/CampoAreaTexto';
-import { api } from '../../servicios/api';
-
-const urlContactos = import.meta.env.VITE_CONTACTOS_URL || `${api.mensajeria}/api/contactos`;
+import type { SesionUsuario } from './PerfilProtegido';
+import { urlContactos } from '../../servicios/api';
 
 function esCorreoValido(correo: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo.trim());
@@ -14,9 +14,11 @@ function esTelefonoValido(telefono: string) {
         /^(?:\+?56)?9[0-9]{8}$/.test(telefono.trim());
 }
 
+interface Props {
+  sesion?: SesionUsuario | null;
+}
 
-
-export default function FormularioContacto() {
+export default function FormularioContacto({ sesion }: Props) {
   const [nombre, setNombre] = useState('');
   const [correo, setCorreo] = useState('');
   const [telefono, setTelefono] = useState('');
@@ -25,25 +27,34 @@ export default function FormularioContacto() {
   const [enviado, setEnviado] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [errorEnvio, setErrorEnvio] = useState('');
+  const esCliente = sesion?.rol === 'cliente';
 
   const manejarEnvio = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     if (enviando) return;
     setErrorEnvio('');
+    if (esCliente && !sesion.accessToken) {
+      setErrorEnvio('Vuelve a iniciar sesión para guardar la consulta en tu cuenta.');
+      return;
+    }
 
-    if (!nombre.trim() || !correo.trim() || !mensaje.trim()) {
+    const nombreContacto = (sesion?.nombre ?? nombre).trim();
+    const correoContacto = (sesion?.correo ?? correo).trim();
+    const telefonoContacto = sesion ? '' : telefono.trim();
+
+    if (!nombreContacto || !correoContacto || !mensaje.trim()) {
       alert('Por favor completa los campos obligatorios (*)');
       return;
     }
 
-    if (!esCorreoValido(correo)) {
+    if (!esCorreoValido(correoContacto)) {
       alert('Por favor ingresa un correo electrónico válido');
       return;
     }
 
-    if (!esTelefonoValido(telefono)) {
-      alert('El formato del telefono es de 9 digitos');
+    if (!esTelefonoValido(telefonoContacto)) {
+      alert('Ingresa un número móvil chileno de 9 dígitos. Puedes incluir el prefijo +56.');
       return;
     }
 
@@ -51,16 +62,23 @@ export default function FormularioContacto() {
     try {
       const respuesta = await fetch(urlContactos, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(esCliente ? { Authorization: `Bearer ${sesion.accessToken}` } : {}),
+        },
         body: JSON.stringify({
-          nombreCompleto: nombre.trim(),
-          correo: correo.trim(),
-          telefono: telefono.trim(),
+          nombreCompleto: nombreContacto,
+          correo: correoContacto,
+          telefono: telefonoContacto,
           asunto,
           mensaje: mensaje.trim(),
         }),
       });
 
+      if (respuesta.status === 401) {
+        setErrorEnvio('Tu sesión expiró. Vuelve a iniciar sesión para enviar la consulta.');
+        return;
+      }
       if (respuesta.status === 400) {
         alert('Revisa el formato y la longitud de los datos antes de volver a enviar.');
         return;
@@ -82,8 +100,13 @@ export default function FormularioContacto() {
       <div className="alert alert-success text-center p-4 rounded-3 shadow-sm border-0 h-100 d-flex flex-column justify-content-center">
         <h4 className="fw-bold">¡Mensaje enviado con éxito!</h4>
         <p className="mb-3">
-          Gracias por escribir a <strong>Veterinaria San Marcos</strong>. Te responderemos a la brevedad.
+          La veterinaria recibió tu consulta.
         </p>
+        {esCliente && (
+          <Link to="/perfil/cliente/mensajes" className="btn btn-volver-tienda align-self-center mb-2">
+            Ver mis conversaciones
+          </Link>
+        )}
         <button
           type="button"
           className="btn btn-tienda align-self-center"
@@ -105,37 +128,44 @@ export default function FormularioContacto() {
     <form onSubmit={manejarEnvio} noValidate className="card p-4 shadow-sm border-0 text-start bg-white rounded-3">
       <h3 className="mb-3 texto-marca fw-bold">Envíanos un mensaje</h3>
 
-      <CampoTexto
-        etiqueta="Nombre completo *"
-        nombre="nombre"
-        valor={nombre}
-        alCambiar={setNombre}
-        placeholder="Ej: María González"
-      />
-
-      <div className="row">
-        <div className="col-md-6">
+      {!sesion && (
+        <p className="text-muted">Inicia sesión antes de enviar si quieres seguir la conversación en tu cuenta.</p>
+      )}
+      {!sesion && (
+        <>
           <CampoTexto
-            etiqueta="Correo electrónico *"
-            tipo="email"
-            nombre="correo"
-            valor={correo}
-            alCambiar={setCorreo}
-            placeholder="ejemplo@correo.com"
+            etiqueta="Nombre completo *"
+            nombre="nombre"
+            valor={nombre}
+            alCambiar={setNombre}
+            placeholder="Ej: María González"
           />
-        </div>
 
-        <div className="col-md-6">
-          <CampoTexto
-            etiqueta="Teléfono"
-            tipo="tel"
-            nombre="telefono"
-            valor={telefono}
-            alCambiar={setTelefono}
-            placeholder="+56912345678"
-          />
-        </div>
-      </div>
+          <div className="row">
+            <div className="col-md-6">
+              <CampoTexto
+                etiqueta="Correo electrónico *"
+                tipo="email"
+                nombre="correo"
+                valor={correo}
+                alCambiar={setCorreo}
+                placeholder="ejemplo@correo.com"
+              />
+            </div>
+
+            <div className="col-md-6">
+              <CampoTexto
+                etiqueta="Teléfono"
+                tipo="tel"
+                nombre="telefono"
+                valor={telefono}
+                alCambiar={setTelefono}
+                placeholder="+56912345678"
+              />
+            </div>
+          </div>
+        </>
+      )}
 
       <div className="mb-3 text-start">
         <label className="form-label fw-bold">Asunto</label>

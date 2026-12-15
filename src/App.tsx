@@ -1,6 +1,7 @@
 import { rutasPerfil } from './servicios/rutas';
 import ContenidoAdministrador from './paginas/ContenidoAdministrador';
 import ClinicaAdministrador from './paginas/ClinicaAdministrador';
+import ConversacionesContacto from './paginas/ConversacionesContacto';
 import { obtenerSesion } from './servicios/api';
 
 import { useEffect, useState, type FormEvent } from 'react';
@@ -194,6 +195,15 @@ function App() {
                     />
 
                     <Route
+                        path="/perfil/cliente/mensajes"
+                        element={
+                            <PerfilProtegido sesion={sesion} rol="cliente">
+                                {(usuario) => <ConversacionesContacto key={usuario.id} />}
+                            </PerfilProtegido>
+                        }
+                    />
+
+                    <Route
                         path="/perfil/cliente/citas"
                         element={
                             <PerfilProtegido sesion={sesion} rol="cliente">
@@ -343,7 +353,7 @@ function App() {
                         }
                     />
                     <Route path="/servicios" element={<Servicios />} />
-                    <Route path="/contacto" element={<Contacto />} />
+                    <Route path="/contacto" element={<Contacto sesion={sesion} />} />
                     <Route path="/blog" element={<Blog />} />
                     <Route path="/equipo" element={<Equipo />} />
                 </Routes>

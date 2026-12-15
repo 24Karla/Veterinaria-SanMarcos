@@ -13,16 +13,19 @@ export interface Servicio {
 
 interface CardServicioProps {
   servicio: Servicio;
+  cargaImagen?: 'eager' | 'lazy';
 }
 
 
 
-export default function CardServicio({ servicio }: CardServicioProps) {
+export default function CardServicio({ servicio, cargaImagen }: CardServicioProps) {
   return (
     <div className="card h-100 shadow-sm border-0 rounded-3 text-start bg-white overflow-hidden">
       <img
         src={servicio.imagen}
         alt={servicio.titulo}
+        loading={cargaImagen}
+        decoding="async"
         className="card-img-top"
         style={{ height: '200px', objectFit: 'cover' }}
       />
