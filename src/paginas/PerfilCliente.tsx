@@ -169,6 +169,9 @@ export default function PerfilCliente({ sesion }: Props) {
                 <span className="perfil-etiqueta">PORTAL CLIENTE</span>
                 <h1>Hola, {perfil.nombre}</h1>
                 <p>Administra la salud y cuidados de tus mascotas en un solo lugar.</p>
+                <Link to="/perfil/cliente/mensajes" className="btn btn-volver-tienda">
+                    Mis conversaciones
+                </Link>
             </header>
             <EstadoApi cargando={cargando} error={error} />
             {aviso && (

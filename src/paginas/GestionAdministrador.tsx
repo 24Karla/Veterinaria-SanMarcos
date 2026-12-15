@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import EstadoApi from '../componentes/moleculas/EstadoApi';
+import ConversacionesContacto from './ConversacionesContacto';
 import {
     api,
     estadosCita,
@@ -11,7 +12,6 @@ import {
     type HorarioApi,
     type PedidoApi,
     type UsuarioApi,
-    type ContactoApi,
 } from '../servicios/api';
 import { describirHorario, horarioParaFecha } from '../servicios/horarioAtencion';
 
@@ -598,128 +598,5 @@ export function UsuariosAdministrador() {
 }
 
 export function MensajesAdministrador() {
-    const [mensajes, setMensajes] = useState<ContactoApi[]>([]);
-    const [cargando, setCargando] = useState(true);
-    const [error, setError] = useState('');
-    const [ocupado, setOcupado] = useState(false);
-    const [mensajeAbierto, setMensajeAbierto] = useState<number | null>(null);
-    const [borradores, setBorradores] = useState<Record<number, string>>({});
-    const urlContactos = `${api.mensajeria}/api/contactos`;
-    useEffect(() => {
-        pedirDatos<ContactoApi[]>(urlContactos)
-            .then((contactos) => setMensajes(contactos.filter((contacto) => contacto.estado === 'PENDIENTE')))
-            .catch((error) => setError(mensajeError(error)))
-            .finally(() => setCargando(false));
-    }, [urlContactos]);
-
-    async function responder(id: number) {
-        const respuesta = borradores[id]?.trim();
-        if (ocupado || !respuesta) return;
-
-        setOcupado(true);
-        setError('');
-        try {
-            await pedirDatos<ContactoApi>(urlContactos + '/' + id + '/respuesta', {
-                method: 'POST',
-                body: JSON.stringify({ respuesta }),
-            });
-            setMensajes((actuales) => actuales.filter((actual) => actual.id !== id));
-            setMensajeAbierto(null);
-            setBorradores((actuales) => {
-                const restantes = { ...actuales };
-                delete restantes[id];
-                return restantes;
-            });
-        } catch (error) {
-            mostrarErrorFormulario(error, setError);
-        } finally {
-            setOcupado(false);
-        }
-    }
-
-    return (
-        <main className="container panel-perfil">
-            <Link to="/perfil/administrador" className="btn btn-volver-tienda mb-4">
-                ← Volver a mi perfil
-            </Link>
-            <header className="perfil-encabezado">
-                <span className="perfil-etiqueta">ADMINISTRACIÓN</span>
-                <h1>Mensajes de contacto</h1>
-                <p>Revisa las consultas enviadas desde el formulario de contacto.</p>
-            </header>
-            <EstadoApi cargando={cargando} error={error} />
-            {!cargando && !error && mensajes.length === 0 && (
-                <p>No hay mensajes pendientes.</p>
-            )}
-            <section className="lista-registros">
-                {mensajes.map((mensaje) => (
-                    <article className="registro-cita" key={mensaje.id}>
-                        <img
-                            className="registro-imagen"
-                            src="/img/historialcompra.png"
-                            alt=""
-                        />
-                        <div>
-                            <h2>{mensaje.asunto}</h2>
-                            <p>
-                                {mensaje.nombreCompleto} · {mensaje.correo} ·{' '}
-                                {mensaje.telefono}
-                            </p>
-                            <p>{mensaje.mensaje}</p>
-                            <p>{mensaje.estado}</p>
-                            {mensajeAbierto === mensaje.id && (
-                                <form onSubmit={(evento) => {
-                                    evento.preventDefault();
-                                    void responder(mensaje.id);
-                                }}>
-                                    <label className="form-label fw-bold" htmlFor="respuesta-contacto">
-                                        Respuesta para {mensaje.nombreCompleto}
-                                    </label>
-                                    <textarea
-                                        id="respuesta-contacto"
-                                        className="form-control mb-2"
-                                        rows={4}
-                                        required
-                                        maxLength={5000}
-                                        value={borradores[mensaje.id] ?? ''}
-                                        disabled={ocupado}
-                                        onChange={(evento) => {
-                                            const texto = evento.target.value;
-                                            setBorradores((actuales) => ({ ...actuales, [mensaje.id]: texto }));
-                                        }}
-                                    />
-                                    <button
-                                        type="submit"
-                                        className="btn btn-tienda me-2"
-                                        disabled={ocupado || !borradores[mensaje.id]?.trim()}
-                                    >
-                                        Registrar respuesta
-                                    </button>
-                                    <button
-                                        type="button"
-                                        className="btn btn-outline-secondary"
-                                        disabled={ocupado}
-                                        onClick={() => setMensajeAbierto(null)}
-                                    >
-                                        Responder luego
-                                    </button>
-                                </form>
-                            )}
-                        </div>
-                        <div className="acciones-registro">
-                            {mensajeAbierto !== mensaje.id && (
-                                <button
-                                    className="btn btn-tienda me-2"
-                                    disabled={ocupado}
-                                    onClick={() => setMensajeAbierto(mensaje.id)}
-                                >
-                                    Responder
-                                </button>
-                            )}
-                        </div>
-                    </article>
-                ))}
-            </section>
-        </main>
-    );
+    return <ConversacionesContacto administrador />;
 }

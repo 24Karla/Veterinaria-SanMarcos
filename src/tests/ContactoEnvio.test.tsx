@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import Contacto from '../paginas/Contacto';
+import { MemoryRouter } from 'react-router-dom';
 
 afterEach(() => {
   cleanup();
@@ -68,7 +69,13 @@ test('conserva el mensaje si el servidor rechaza el envío', async () => {
 test('usa los datos de la sesión y oculta los campos personales', async () => {
   const fetchSimulado = vi.fn().mockResolvedValue(new Response(null, { status: 201 }));
   vi.stubGlobal('fetch', fetchSimulado);
-  render(<Contacto sesion={{ id: 42, nombre: 'María González', correo: 'maria@example.com', rol: 'cliente' }} />);
+  render(
+    <MemoryRouter>
+      <Contacto sesion={{
+        id: 42, nombre: 'María González', correo: 'maria@example.com', rol: 'cliente', accessToken: 'token-cliente',
+      }} />
+    </MemoryRouter>,
+  );
 
   expect(screen.queryByPlaceholderText('Ej: María González')).toBeNull();
   expect(screen.queryByPlaceholderText('ejemplo@correo.com')).toBeNull();
@@ -92,5 +99,5 @@ test('usa los datos de la sesión y oculta los campos personales', async () => {
       }),
     }),
   );
-  expect(await screen.findByText('¡Mensaje enviado con éxito!')).toBeTruthy();
+  expect((await screen.findByRole('link', { name: 'Ver mis conversaciones' })).getAttribute('href')).toBe('/perfil/cliente/mensajes');
 });

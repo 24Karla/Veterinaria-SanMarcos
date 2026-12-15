@@ -1,10 +1,9 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import CampoTexto from '../moleculas/CampoTexto';
 import CampoAreaTexto from '../moleculas/CampoAreaTexto';
 import type { SesionUsuario } from './PerfilProtegido';
-import { api } from '../../servicios/api';
-
-const urlContactos = import.meta.env.VITE_CONTACTOS_URL || `${api.mensajeria}/api/contactos`;
+import { urlContactos } from '../../servicios/api';
 
 function esCorreoValido(correo: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo.trim());
@@ -27,12 +26,17 @@ export default function FormularioContacto({ sesion }: Props) {
   const [enviado, setEnviado] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [errorEnvio, setErrorEnvio] = useState('');
+  const esCliente = sesion?.rol === 'cliente';
 
   const manejarEnvio = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     if (enviando) return;
     setErrorEnvio('');
+    if (esCliente && !sesion.accessToken) {
+      setErrorEnvio('Vuelve a iniciar sesión para guardar la consulta en tu cuenta.');
+      return;
+    }
 
     const nombreContacto = (sesion?.nombre ?? nombre).trim();
     const correoContacto = (sesion?.correo ?? correo).trim();
@@ -57,7 +61,10 @@ export default function FormularioContacto({ sesion }: Props) {
     try {
       const respuesta = await fetch(urlContactos, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(esCliente ? { Authorization: `Bearer ${sesion.accessToken}` } : {}),
+        },
         body: JSON.stringify({
           nombreCompleto: nombreContacto,
           correo: correoContacto,
@@ -67,6 +74,10 @@ export default function FormularioContacto({ sesion }: Props) {
         }),
       });
 
+      if (respuesta.status === 401) {
+        setErrorEnvio('Tu sesión expiró. Vuelve a iniciar sesión para enviar la consulta.');
+        return;
+      }
       if (respuesta.status === 400) {
         alert('Revisa el formato y la longitud de los datos antes de volver a enviar.');
         return;
@@ -88,8 +99,13 @@ export default function FormularioContacto({ sesion }: Props) {
       <div className="alert alert-success text-center p-4 rounded-3 shadow-sm border-0 h-100 d-flex flex-column justify-content-center">
         <h4 className="fw-bold">¡Mensaje enviado con éxito!</h4>
         <p className="mb-3">
-          Gracias por escribir a <strong>Veterinaria San Marcos</strong>. Te responderemos a la brevedad.
+          La veterinaria recibió tu consulta.
         </p>
+        {esCliente && (
+          <Link to="/perfil/cliente/mensajes" className="btn btn-volver-tienda align-self-center mb-2">
+            Ver mis conversaciones
+          </Link>
+        )}
         <button
           type="button"
           className="btn btn-tienda align-self-center"
@@ -111,6 +127,9 @@ export default function FormularioContacto({ sesion }: Props) {
     <form onSubmit={manejarEnvio} noValidate className="card p-4 shadow-sm border-0 text-start bg-white rounded-3">
       <h3 className="mb-3 texto-marca fw-bold">Envíanos un mensaje</h3>
 
+      {!sesion && (
+        <p className="text-muted">Inicia sesión antes de enviar si quieres seguir la conversación en tu cuenta.</p>
+      )}
       {!sesion && (
         <>
           <CampoTexto
