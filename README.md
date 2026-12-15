@@ -10,7 +10,6 @@ Aplicación web para comprar productos para mascotas, reservar citas y conversar
 2. Instala Node.js 22.12 o superior con npm. Desde la carpeta de este repositorio ejecuta:
 
    ```powershell
-   npm ci
    npm run dev
    ```
 
