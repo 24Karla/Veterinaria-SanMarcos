@@ -10,7 +10,8 @@ function esCorreoValido(correo: string) {
 }
 
 function esTelefonoValido(telefono: string) {
-  return telefono.trim() === '' || /^\+?[0-9]+$/.test(telefono.trim());
+    return telefono.trim() === '' ||
+        /^(?:\+?56)?9[0-9]{8}$/.test(telefono.trim());
 }
 
 interface Props {
@@ -53,7 +54,7 @@ export default function FormularioContacto({ sesion }: Props) {
     }
 
     if (!esTelefonoValido(telefonoContacto)) {
-      alert('El teléfono solo puede contener números y un + inicial');
+      alert('Ingresa un número móvil chileno de 9 dígitos. Puedes incluir el prefijo +56.');
       return;
     }
 
