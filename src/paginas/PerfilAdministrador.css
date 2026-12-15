@@ -1,0 +1,251 @@
+.admin-inicio {
+    --admin-tinta: #2b180d;
+    --admin-secundario: #725f4d;
+    --admin-acento: #9a7100;
+    --admin-verde: #176343;
+    --admin-linea: #f0e5d6;
+    --admin-fondo-suave: #fffaf0;
+    --admin-fondo-acento: #ffebad;
+    max-width: 1200px;
+    color: var(--admin-tinta);
+    padding-block: 2.85rem 4rem;
+}
+
+.admin-inicio-cabecera {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem 1.5rem;
+    margin-bottom: 1.6rem;
+}
+
+.admin-inicio-cabecera h1 {
+    margin: 0 0 .35rem;
+    font-size: clamp(1.85rem, 4vw, 2.7rem);
+    font-weight: 900;
+    letter-spacing: -.07em;
+}
+
+.admin-inicio-cabecera p {
+    color: var(--admin-secundario);
+    margin: 0;
+}
+
+.admin-inicio-fecha {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .52rem .8rem;
+    border: 1px solid #e5d8c6;
+    border-radius: .75rem;
+    background: #fff;
+    color: var(--admin-tinta);
+    font-size: .88rem;
+    font-weight: 700;
+}
+
+.admin-inicio-fecha svg {
+    flex-shrink: 0;
+    color: var(--admin-acento);
+}
+
+.admin-inicio-indicadores,
+.admin-inicio-grupos {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.admin-inicio-indicadores {
+    margin: 0 0 1.6rem;
+}
+
+.admin-inicio-indicador,
+.admin-inicio-grupo {
+    border: 0;
+    border-radius: 1.25rem;
+    background: #fff;
+    box-shadow: 0 8px 18px rgba(82, 55, 12, .08);
+}
+
+.admin-inicio-indicador {
+    display: grid;
+    grid-template-columns: 3.2rem minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    align-content: center;
+    align-items: center;
+    gap: .15rem .85rem;
+    padding: .9rem 1.15rem;
+    min-width: 0;
+}
+
+.admin-inicio-indicador dt {
+    color: var(--admin-secundario);
+    font-size: .86rem;
+    font-weight: 700;
+}
+
+.admin-inicio-indicador dd {
+    margin: 0;
+    color: var(--admin-tinta);
+    font-size: clamp(1.5rem, 2.8vw, 2rem);
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.16;
+    letter-spacing: -.04em;
+    overflow-wrap: anywhere;
+}
+
+.admin-inicio-icono {
+    width: 2.45rem;
+    height: 2.45rem;
+    display: grid;
+    place-items: center;
+    border-radius: .75rem;
+    background: var(--admin-fondo-acento);
+    color: #5d450e;
+}
+
+.admin-inicio-icono-indicador {
+    grid-row: 1 / span 2;
+    width: 3.2rem;
+    height: 3.2rem;
+    border-radius: .85rem;
+}
+
+.admin-inicio-indicador:nth-child(2) .admin-inicio-icono {
+    background: #ffd224;
+    color: var(--admin-tinta);
+}
+
+.admin-inicio-indicador:last-child .admin-inicio-icono {
+    background: #d9f0e4;
+    color: var(--admin-verde);
+}
+
+.admin-inicio-grupo {
+    min-width: 0;
+    padding-block: 1.1rem .4rem;
+}
+
+.admin-inicio-grupo h2 {
+    margin: 0 1.15rem .65rem;
+    font-size: 1.15rem;
+    font-weight: 900;
+}
+
+.admin-inicio-grupo ul {
+    margin: 0;
+    padding: 0 .5rem .4rem;
+    list-style: none;
+}
+
+.admin-inicio-grupo li + li {
+    border-top: 1px solid var(--admin-linea);
+}
+
+.admin-inicio-acceso {
+    display: grid;
+    grid-template-columns: 2.45rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: .65rem;
+    min-height: 4.6rem;
+    padding: .65rem;
+    border-radius: .75rem;
+    color: var(--admin-tinta);
+    text-decoration: none;
+    transition: background-color .2s ease;
+}
+
+.admin-inicio-acceso:hover {
+    background: var(--admin-fondo-suave);
+    color: var(--admin-tinta);
+}
+
+.admin-inicio-acceso:focus-visible {
+    outline: 2px solid #b78300;
+    outline-offset: -2px;
+}
+
+.admin-inicio-acceso-texto {
+    display: grid;
+    gap: .2rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.admin-inicio-acceso-texto strong {
+    font-size: .95rem;
+    font-weight: 800;
+    line-height: 1.25;
+}
+
+.admin-inicio-acceso-texto span {
+    color: var(--admin-secundario);
+    font-size: .84rem;
+    line-height: 1.3;
+}
+
+.admin-inicio-flecha {
+    color: var(--admin-secundario);
+}
+
+.admin-inicio-acceso:hover .admin-inicio-flecha {
+    color: var(--admin-tinta);
+}
+
+@media (max-width: 991.98px) {
+    .admin-inicio-grupos {
+        grid-template-columns: 1fr;
+        gap: .85rem;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .admin-inicio {
+        padding-block: 1.4rem 2.4rem;
+    }
+
+    .admin-inicio-cabecera {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: .66rem;
+        margin-bottom: 1rem;
+    }
+
+    .admin-inicio-indicadores {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: .65rem;
+        margin-bottom: 1rem;
+    }
+
+    .admin-inicio-indicador {
+        grid-template-columns: minmax(0, 1fr);
+        gap: .15rem;
+        padding: .75rem;
+    }
+
+    .admin-inicio-indicador:last-child {
+        grid-column: 1 / -1;
+        grid-template-columns: 2.45rem minmax(0, 1fr);
+        column-gap: .65rem;
+    }
+
+    .admin-inicio-icono-indicador {
+        grid-row: auto;
+        width: 2.1rem;
+        height: 2.1rem;
+        border-radius: .6rem;
+        margin-bottom: .2rem;
+    }
+
+    .admin-inicio-icono-indicador svg {
+        width: 1.12rem;
+        height: 1.12rem;
+    }
+
+    .admin-inicio-indicador:last-child .admin-inicio-icono-indicador {
+        grid-row: 1 / span 2;
+        margin: 0;
+    }
+}
